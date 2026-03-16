@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>March Madness Spread Pool 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700&family=Barlow:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --orange:#D4500A;--orange-l:#F26419;--court:#0B2D1A;
+  --gold:#C9A84C;--gold-l:#F0C96A;
+  --cover:#16a34a;--miss:#dc2626;--blue:#2563eb;--amber:#b45309;
+  --bg:#f5f4f1;--card:#ffffff;--sec:#f0eeea;
+  --bdr:rgba(0,0,0,.10);--bdr-m:rgba(0,0,0,.18);
+  --tx:#1a1a18;--tx2:#5a5955;--tx3:#9a9894;
+  --r:8px;--rl:12px;
+}
+@media(prefers-color-scheme:dark){:root{
+  --bg:#141412;--card:#1e1e1b;--sec:#252521;
+  --bdr:rgba(255,255,255,.09);--bdr-m:rgba(255,255,255,.16);
+  --tx:#f0efe8;--tx2:#a0a09a;--tx3:#606058;
+}}
+html{background:var(--bg);color:var(--tx);font-family:'Barlow',sans-serif;font-size:14px;}
+body{min-height:100vh;}
+input,select,button{font-family:inherit;}
+input[type="text"],input[type="number"]{
+  padding:7px 10px;border:1px solid var(--bdr-m);border-radius:var(--r);
+  background:var(--card);color:var(--tx);font-size:13px;width:100%;
+  transition:border-color .15s;
+}
+input[type="text"]:focus,input[type="number"]:focus{outline:none;border-color:var(--orange);}
+input[type="number"]{-moz-appearance:textfield;}
+input[type="number"]::-webkit-inner-spin-button{-webkit-appearance:none;}
+.topbar{background:var(--court);padding:13px 20px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;position:sticky;top:0;z-index:100;}
+.pool-title{font-family:'Barlow Condensed',sans-serif;font-size:24px;font-weight:700;color:#fff;letter-spacing:.04em;text-transform:uppercase;}
+.pool-title span{color:var(--gold-l);}
+.top-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.live-pill{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:6px;padding:5px 11px;font-size:11px;font-weight:500;color:#9fe1cb;letter-spacing:.04em;}
+.dot{width:7px;height:7px;border-radius:50%;background:#22c55e;animation:pulse 1.4s infinite;flex-shrink:0;}
+.clock{font-size:11px;color:rgba(255,255,255,.4);font-family:'Barlow Condensed',sans-serif;letter-spacing:.06em;}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+.nav{display:flex;background:var(--card);border-bottom:1px solid var(--bdr);position:sticky;top:49px;z-index:99;overflow-x:auto;}
+.ntab{padding:10px 18px;font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;border:none;background:none;color:var(--tx2);border-bottom:3px solid transparent;transition:all .15s;white-space:nowrap;}
+.ntab.on{color:var(--orange);border-bottom-color:var(--orange);}
+.ntab:hover:not(.on){color:var(--tx);background:var(--sec);}
+.phase{display:none;padding:16px 20px;max-width:1200px;margin:0 auto;}
+.phase.on{display:block;}
+.stat-row{display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap;}
+.stat-card{background:var(--sec);border-radius:var(--r);padding:10px 16px;flex:1;min-width:90px;}
+.stat-lbl{font-size:11px;color:var(--tx2);margin-bottom:3px;}
+.stat-val{font-family:'Barlow Condensed',sans-serif;font-size:22px;font-weight:700;color:var(--tx);}
+.stat-val.orange{color:var(--orange);}
+.rfilter{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap;}
+.rfbtn{padding:5px 13px;font-family:'Barlow Condensed',sans-serif;font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;cursor:pointer;border:1px solid var(--bdr-m);border-radius:5px;background:var(--card);color:var(--tx2);transition:all .15s;}
+.rfbtn.on{background:var(--orange);color:#fff;border-color:var(--orange);}
+.rfbtn:hover:not(.on){background:var(--sec);}
+.bscroll{overflow-x:auto;padding-bottom:8px;}
+.bregions{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;min-width:820px;}
+.rhdr{font-family:'Barlow Condensed',sans-serif;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--orange);padding:8px 8px 5px;border-left:3px solid var(--orange);margin-bottom:6px;}
+.mcard{background:var(--card);border:1px solid var(--bdr);border-radius:var(--r);margin-bottom:6px;overflow:hidden;}
+.mcard:hover{border-color:var(--bdr-m);}
+.gbar{display:flex;justify-content:space-between;align-items:center;padding:3px 8px;background:var(--sec);font-size:10px;color:var(--tx3);border-bottom:1px solid var(--bdr);}
+.sprd{font-weight:600;color:var(--amber);font-size:10px;}
+.sprd.pending{color:var(--tx3);}
+.trow{display:flex;align-items:center;padding:5px 8px;gap:5px;border-bottom:1px solid var(--bdr);}
+.trow:last-child{border-bottom:none;}
+.trow.win{background:rgba(22,163,74,.06);}
+.trow.lose{opacity:.45;}
+.cdot{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
+.cd-cover{background:var(--cover);}
+.cd-miss{background:var(--miss);}
+.cd-live{background:var(--blue);animation:pulse 1.4s infinite;}
+.cd-pre{background:#d1d5db;}
+.sbadge{font-family:'Barlow Condensed',sans-serif;font-size:11px;font-weight:700;width:20px;height:20px;border-radius:4px;background:var(--sec);color:var(--tx2);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.tname{font-size:12px;font-weight:500;color:var(--tx);flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.tscore{font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:700;color:var(--tx);min-width:22px;text-align:right;flex-shrink:0;}
+.ptag{font-size:10px;font-weight:600;padding:1px 6px;border-radius:4px;white-space:nowrap;flex-shrink:0;}
+.pt-cover{background:rgba(22,163,74,.13);color:#15803d;}
+.pt-miss{background:rgba(220,38,38,.10);color:#b91c1c;}
+.pt-live{background:rgba(37,99,235,.11);color:#1d4ed8;}
+.pt-pre{background:var(--sec);color:var(--tx2);}
+.adv{font-size:10px;color:var(--cover);font-weight:600;padding:2px 5px;background:rgba(22,163,74,.10);border-radius:3px;white-space:nowrap;}
+.stbl{width:100%;border-collapse:collapse;font-size:13px;}
+.stbl th{font-family:'Barlow Condensed',sans-serif;font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--tx2);padding:8px 10px;border-bottom:1px solid var(--bdr);text-align:left;background:var(--sec);white-space:nowrap;}
+.stbl td{padding:9px 10px;border-bottom:1px solid var(--bdr);vertical-align:middle;}
+.stbl tr:last-child td{border-bottom:none;}
+.stbl tr:hover td{background:var(--sec);}
+.rank{font-family:'Barlow Condensed',sans-serif;font-size:20px;font-weight:700;color:var(--tx3);text-align:center;}
+.rank.r1{color:var(--gold);}
+.rank.r2{color:#9ca3af;}
+.rank.r3{color:#a16207;}
+.pname{font-size:14px;font-weight:500;color:var(--tx);}
+.rpills{display:flex;gap:5px;flex-wrap:wrap;margin-top:4px;}
+.rpill{font-size:10px;font-weight:600;padding:2px 7px;border-radius:4px;display:inline-flex;align-items:center;gap:3px;}
+.rp-alive{background:rgba(22,163,74,.12);color:#15803d;}
+.rp-live{background:rgba(37,99,235,.11);color:#1d4ed8;}
+.rp-dead{background:rgba(220,38,38,.07);color:#9ca3af;text-decoration:line-through;}
+.rp-pre{background:var(--sec);color:var(--tx2);}
+.cvbig{font-family:'Barlow Condensed',sans-serif;font-size:22px;font-weight:700;color:var(--orange);text-align:center;}
+.elim-tag{font-size:11px;font-weight:600;color:var(--miss);background:rgba(220,38,38,.08);padding:2px 8px;border-radius:4px;}
+.active-tag{font-size:11px;font-weight:600;color:var(--cover);background:rgba(22,163,74,.10);padding:2px 8px;border-radius:4px;}
+.scard{background:var(--card);border:1px solid var(--bdr);border-radius:var(--rl);padding:1.25rem;margin-bottom:1rem;}
+.slbl{font-family:'Barlow Condensed',sans-serif;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--tx2);margin-bottom:10px;}
+.ibox{background:rgba(37,99,235,.07);border-radius:var(--r);padding:9px 13px;font-size:12px;color:#1d4ed8;margin-bottom:12px;line-height:1.5;}
+.wbox{background:rgba(180,83,9,.08);border-radius:var(--r);padding:9px 13px;font-size:12px;color:var(--amber);margin-bottom:12px;line-height:1.5;}
+.gbox{background:rgba(22,163,74,.08);border-radius:var(--r);padding:9px 13px;font-size:12px;color:var(--cover);margin-bottom:12px;line-height:1.5;}
+.btn{padding:8px 18px;font-family:'Barlow Condensed',sans-serif;font-size:13px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;cursor:pointer;border:1px solid var(--bdr-m);border-radius:var(--r);background:var(--card);color:var(--tx);transition:all .15s;white-space:nowrap;}
+.btn:hover{background:var(--sec);}
+.btn:active{transform:scale(.98);}
+.btn.primary{background:var(--orange);color:#fff;border-color:var(--orange);}
+.btn.primary:hover{background:var(--orange-l);border-color:var(--orange-l);}
+.btn.danger{background:var(--miss);color:#fff;border-color:var(--miss);}
+.brow{display:flex;gap:8px;flex-wrap:wrap;}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px;margin-bottom:14px;}
+.prow{display:flex;align-items:center;gap:6px;}
+.pnum{font-family:'Barlow Condensed',sans-serif;font-size:12px;font-weight:700;color:var(--tx3);min-width:20px;}
+.sprd-tbl{width:100%;border-collapse:collapse;font-size:13px;}
+.sprd-tbl th{font-family:'Barlow Condensed',sans-serif;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--tx2);padding:7px 8px;border-bottom:1px solid var(--bdr);background:var(--sec);text-align:left;}
+.sprd-tbl td{padding:7px 8px;border-bottom:1px solid var(--bdr);vertical-align:middle;}
+.sprd-tbl tr:last-child td{border-bottom:none;}
+.lock-badge{display:inline-block;font-size:10px;font-weight:600;background:rgba(180,83,9,.12);color:var(--amber);padding:1px 7px;border-radius:4px;}
+.vs-sep{color:var(--tx3);font-size:11px;margin:0 3px;}
+.dtbl{width:100%;border-collapse:collapse;font-size:12px;margin-top:12px;}
+.dtbl th{font-family:'Barlow Condensed',sans-serif;font-size:10px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--tx2);padding:6px 8px;border-bottom:1px solid var(--bdr);background:var(--sec);text-align:left;}
+.dtbl td{padding:7px 8px;border-bottom:1px solid var(--bdr);}
+.dtbl tr:last-child td{border-bottom:none;}
+.dtbl tr:hover td{background:var(--sec);}
+.si{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:3px;background:var(--sec);font-family:'Barlow Condensed',sans-serif;font-size:10px;font-weight:700;color:var(--tx2);margin-right:4px;flex-shrink:0;}
+#share-box{font-size:11px;background:var(--sec);border:1px solid var(--bdr);border-radius:var(--r);padding:8px 10px;word-break:break-all;color:var(--tx2);margin-top:10px;display:none;line-height:1.6;}
+@media(max-width:600px){
+  .pool-title{font-size:18px;}
+  .phase{padding:12px;}
+  .bregions{grid-template-columns:repeat(2,1fr);}
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="pool-title">March Madness <span>Spread Pool</span> 2026</div>
+  <div class="top-right">
+    <div class="live-pill"><div class="dot"></div>NCAA Live Scores · Manual Spreads</div>
+    <div class="clock" id="clock"></div>
+  </div>
+</div>
+
+<div class="nav">
+  <button class="ntab on" onclick="go('bracket')">Bracket</button>
+  <button class="ntab" onclick="go('standings')">Standings</button>
+  <button class="ntab" onclick="promptPin()">Enter Spreads</button>
+  <button class="ntab" onclick="go('setup')">Setup &amp; Draw</button>
+</div>
+
+<!-- BRACKET -->
+<div class="phase on" id="phase-bracket">
+  <div class="stat-row">
+    <div class="stat-card"><div class="stat-lbl">Participants alive</div><div class="stat-val orange" id="s-alive">—</div></div>
+    <div class="stat-card"><div class="stat-lbl">Eliminated</div><div class="stat-val" id="s-elim">—</div></div>
+    <div class="stat-card"><div class="stat-lbl">Games live</div><div class="stat-val" id="s-live">—</div></div>
+    <div class="stat-card"><div class="stat-lbl">Games final</div><div class="stat-val" id="s-final">—</div></div>
+    <div class="stat-card"><div class="stat-lbl">Spreads set</div><div class="stat-val" id="s-spreads">—</div></div>
+  </div>
+  <div class="rfilter" id="rfilter"></div>
+  <div class="bscroll"><div class="bregions" id="bregions"></div></div>
+</div>
+
+<!-- STANDINGS -->
+<div class="phase" id="phase-standings">
+  <div style="overflow-x:auto;">
+    <table class="stbl">
+      <thead><tr>
+        <th style="width:42px;text-align:center;">#</th>
+        <th>Participant</th>
+        <th>Regional Slots</th>
+        <th style="text-align:center;">Covers</th>
+        <th style="text-align:center;">Status</th>
+      </tr></thead>
+      <tbody id="standings-body"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- SPREADS ENTRY -->
+<div class="phase" id="phase-spreads">
+  <div class="scard">
+    <div class="slbl">Enter DraftKings Spreads</div>
+    <div class="ibox">
+      Enter the spread for each game directly from DraftKings before tip-off. Use half-point values only (e.g. -6.5, +11.5). Enter the spread from the away team's perspective — negative means away team is favored. Each spread locks automatically 15 minutes before tip-off and cannot be edited after that. Participants see the locked spread instantly.
+    </div>
+    <div id="spread-entry-body"></div>
+    <div style="margin-top:12px;">
+      <button class="btn primary" onclick="saveSpreads()">Save Spreads</button>
+      <span id="spread-save-msg" style="font-size:12px;margin-left:10px;color:var(--cover);"></span>
+    </div>
+  </div>
+</div>
+
+<!-- SETUP -->
+<div class="phase" id="phase-setup">
+  <div class="scard">
+    <div class="slbl">Step 1 — 16 Participants</div>
+    <div class="pgrid" id="pgrid"></div>
+    <button class="btn" onclick="saveParticipants()">Save Names</button>
+    <span id="p-msg" style="font-size:12px;margin-left:10px;color:var(--cover);"></span>
+  </div>
+  <div class="scard">
+    <div class="slbl">Step 2 — Random Draw</div>
+    <div class="wbox">Uses <code>crypto.getRandomValues()</code> — cryptographically random. Each participant gets one team per region (4 teams total). Each region is shuffled completely independently so there is zero correlation between regions.</div>
+    <div id="draw-locked-msg" class="gbox" style="display:none;">Draw is locked. Reset to re-run.</div>
+    <div class="brow" style="margin-bottom:0;">
+      <button class="btn primary" id="draw-btn" onclick="runDraw()">Run Random Draw</button>
+      <button class="btn" id="lock-btn" onclick="lockDraw()" style="display:none;">Lock &amp; Generate Share Link</button>
+      <button class="btn danger" onclick="resetDraw()">Reset Draw</button>
+    </div>
+    <div id="draw-preview" style="display:none;margin-top:14px;">
+      <div class="slbl" style="margin-bottom:6px;">Draw Preview — verify before locking</div>
+      <div style="overflow-x:auto;"><table class="dtbl" id="draw-tbl"></table></div>
+    </div>
+    <div id="share-box"></div>
+  </div>
+</div>
+
+<script>
+const REGIONS = ['South','East','West','Midwest'];
+const ROUNDS  = ['R64','R32','S16','E8','F4','NCG'];
+const RLABELS = {R64:'Round of 64',R32:'Round of 32',S16:'Sweet 16',E8:'Elite Eight',F4:'Final Four',NCG:'Championship'};
+const LOCK_MINS = 15;
+let activeRound = 'R64';
+
+const BRACKET = {
+  South:[
+    {seed:1,name:'Florida'},     {seed:16,name:'PVA&M/Lehigh'},
+    {seed:8,name:'Clemson'},     {seed:9,name:'Iowa'},
+    {seed:5,name:'Vanderbilt'},  {seed:12,name:'McNeese'},
+    {seed:4,name:'Nebraska'},    {seed:13,name:'Troy'},
+    {seed:6,name:'N. Carolina'}, {seed:11,name:'VCU'},
+    {seed:3,name:'Illinois'},    {seed:14,name:'Penn'},
+    {seed:7,name:"St. Mary's"},  {seed:10,name:'Texas A&M'},
+    {seed:2,name:'Houston'},     {seed:15,name:'Idaho'}
+  ],
+  East:[
+    {seed:1,name:'Duke'},        {seed:16,name:'Siena'},
+    {seed:8,name:'Ohio State'},  {seed:9,name:'TCU'},
+    {seed:5,name:"St. John's"},  {seed:12,name:'Northern Iowa'},
+    {seed:4,name:'Kansas'},      {seed:13,name:'Cal Baptist'},
+    {seed:6,name:'Louisville'},  {seed:11,name:'South Florida'},
+    {seed:3,name:'Mich. State'}, {seed:14,name:'N. Dakota St.'},
+    {seed:7,name:'UCLA'},        {seed:10,name:'UCF'},
+    {seed:2,name:'UConn'},       {seed:15,name:'Furman'}
+  ],
+  West:[
+    {seed:1,name:'Arizona'},     {seed:16,name:'LIU'},
+    {seed:8,name:'Villanova'},   {seed:9,name:'Utah State'},
+    {seed:5,name:'Wisconsin'},   {seed:12,name:'High Point'},
+    {seed:4,name:'Arkansas'},    {seed:13,name:"Hawai'i"},
+    {seed:6,name:'BYU'},         {seed:11,name:'TX/NC State'},
+    {seed:3,name:'Gonzaga'},     {seed:14,name:'Kennesaw St.'},
+    {seed:7,name:'Miami (FL)'},  {seed:10,name:'Missouri'},
+    {seed:2,name:'Purdue'},      {seed:15,name:'Queens'}
+  ],
+  Midwest:[
+    {seed:1,name:'Michigan'},    {seed:16,name:'UMBC/Howard'},
+    {seed:8,name:'Georgia'},     {seed:9,name:'Saint Louis'},
+    {seed:5,name:'Texas Tech'},  {seed:12,name:'Akron'},
+    {seed:4,name:'Alabama'},     {seed:13,name:'Hofstra'},
+    {seed:6,name:'Tennessee'},   {seed:11,name:'MiaOH/SMU'},
+    {seed:3,name:'Virginia'},    {seed:14,name:'Wright State'},
+    {seed:7,name:'Kentucky'},    {seed:10,name:'Santa Clara'},
+    {seed:2,name:'Iowa State'},  {seed:15,name:'Tennessee St.'}
+  ]
+};
+
+let S = {
+  participants: Array(16).fill(''),
+  draw: null,
+  drawLocked: false,
+  spreads: {}
+};
+let GAMES = [];
+
+function save() {
+  try { localStorage.setItem('mmpool26v3', JSON.stringify(S)); } catch(e) {}
+}
+function load() {
+  try {
+    const raw = localStorage.getItem('mmpool26v3');
+    if (raw) S = {...S, ...JSON.parse(raw)};
+  } catch(e) {}
+  try {
+    const p = new URLSearchParams(window.location.search).get('d');
+    if (p) {
+      const shared = JSON.parse(atob(p));
+      S.draw = shared.draw;
+      S.drawLocked = true;
+      S.participants = Object.keys(shared.draw);
+      if (shared.spreads) S.spreads = shared.spreads;
+    }
+  } catch(e) {}
+}
+
+function gid(teamA, teamB) {
+  return [teamA, teamB].map(s=>s.toLowerCase().replace(/[^a-z0-9]/g,'')).sort().join('_');
+}
+function r64gid(region, mi) {
+  const t = BRACKET[region];
+  return gid(t[mi*2].name, t[mi*2+1].name);
+}
+
+/* NCAA score fetch — scores only populated for live/final games */
+async function fetchScores() {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth()+1).padStart(2,'0');
+  const d = String(now.getDate()).padStart(2,'0');
+  const urls = [
+    `https://data.ncaa.com/casablanca/scoreboard/basketball-men/d1/${y}/${m}/${d}/scoreboard.json`,
+    `https://data.ncaa.com/casablanca/scoreboard/basketball-men/d1/${y}/${m}/${String(now.getDate()-1).padStart(2,'0')}/scoreboard.json`
+  ];
+  for (const url of urls) {
+    try {
+      const res = await fetch(url, {signal: AbortSignal.timeout(8000)});
+      if (!res.ok) continue;
+      const data = await res.json();
+      const parsed = parseGames(data);
+      if (parsed.length > 0) { GAMES = parsed; return; }
+    } catch(e) {}
+  }
+}
+
+function parseGames(data) {
+  const out = [];
+  for (const item of (data.games || [])) {
+    const g = item.game;
+    if (!g || !g.away || !g.home) continue;
+    const st = (g.gameState||'').toLowerCase();
+    const status = st === 'final' ? 'final' : st === 'live' || st === 'in progress' ? 'live' : 'pre';
+    // ONLY read scores when game is actually in progress or complete
+    const awayScore = (status==='live'||status==='final') && g.away.score !== '' && g.away.score !== undefined
+      ? parseInt(g.away.score, 10) : null;
+    const homeScore = (status==='live'||status==='final') && g.home.score !== '' && g.home.score !== undefined
+      ? parseInt(g.home.score, 10) : null;
+    out.push({
+      awayName: (g.away.names && (g.away.names.short || g.away.names.full)) || '',
+      homeName: (g.home.names && (g.home.names.short || g.home.names.full)) || '',
+      awayScore,
+      homeScore,
+      status,
+      clock: g.currentPeriod || g.contestClock || '',
+      startTime: g.startTime || ''
+    });
+  }
+  return out;
+}
+
+function findGame(teamName) {
+  if (!teamName) return null;
+  const t = teamName.toLowerCase().replace(/[^a-z0-9]/g,'');
+  return GAMES.find(g => {
+    const a = g.awayName.toLowerCase().replace(/[^a-z0-9]/g,'');
+    const h = g.homeName.toLowerCase().replace(/[^a-z0-9]/g,'');
+    return a.includes(t)||t.includes(a)||h.includes(t)||t.includes(h);
+  }) || null;
+}
+
+function isLocked(spreadId) {
+  const e = S.spreads[spreadId];
+  if (!e) return false;
+  if (e.lockedAt) return true;
+  if (e.tipoffMs) {
+    if ((e.tipoffMs - Date.now()) / 60000 <= LOCK_MINS) {
+      S.spreads[spreadId].lockedAt = Date.now();
+      save();
+      return true;
+    }
+  }
+  // Also lock if game is already live or final
+  const game = findGame(e.teamA);
+  if (game && game.status !== 'pre') {
+    S.spreads[spreadId].lockedAt = Date.now();
+    save();
+    return true;
+  }
+  return false;
+}
+
+function coverResult(awayScore, homeScore, spread, teamIsAway) {
+  if (awayScore===null||homeScore===null||spread===null) return null;
+  const margin = teamIsAway ? (awayScore-homeScore) : (homeScore-awayScore);
+  const teamSpread = teamIsAway ? spread : -spread;
+  return (margin + teamSpread) > 0;
+}
+
+function outrightWinner(g) {
+  if (!g||g.awayScore===null||g.homeScore===null) return null;
+  return g.awayScore > g.homeScore ? g.awayName : g.homeName;
+}
+
+function teamIsAway(teamName, game) {
+  const t = teamName.toLowerCase().replace(/[^a-z0-9]/g,'');
+  const a = game.awayName.toLowerCase().replace(/[^a-z0-9]/g,'');
+  return a.includes(t)||t.includes(a);
+}
+
+function coverStatus(participant, region) {
+  if (!S.draw||!S.draw[participant]) return {type:'none',label:'No draw'};
+  const team = S.draw[participant][region];
+  if (!team) return {type:'none',label:'No team'};
+  const game = findGame(team.name);
+  if (!game) return {type:'pre',label:'No game yet',team};
+  const spreadId = gid(game.awayName||'', game.homeName||'');
+  const se = S.spreads[spreadId];
+  const spread = se ? se.spread : null;
+  const locked = isLocked(spreadId);
+  const isAway = teamIsAway(team.name, game);
+
+  if (game.status==='pre') {
+    if (!spread) return {type:'pre',label:'Spread pending',team};
+    return {type:'pre',label:locked?`Locked: ${spread>0?'+':''}${spread}`:`Set: ${spread>0?'+':''}${spread}`,team};
+  }
+  if (game.status==='live') {
+    if (!spread) return {type:'live',label:'Live — enter spread',team,game};
+    const cov = coverResult(game.awayScore, game.homeScore, spread, isAway);
+    const myScore = isAway ? game.awayScore : game.homeScore;
+    const oppScore = isAway ? game.homeScore : game.awayScore;
+    const diff = (myScore - oppScore + (isAway ? spread : -spread)).toFixed(1);
+    return {type:'live',label:cov?`Covering +${diff}`:`Trailing ${diff}`,team,game};
+  }
+  if (!spread) return {type:'pre',label:'No spread — result pending',team};
+  const cov = coverResult(game.awayScore, game.homeScore, spread, isAway);
+  return {type:cov?'cover':'miss',label:cov?'Covered':'Missed',team,game};
+}
+
+/* BRACKET */
+function buildRFilter() {
+  document.getElementById('rfilter').innerHTML = ROUNDS.map(r=>
+    `<button class="rfbtn${r===activeRound?' on':''}" onclick="setRound('${r}')">${RLABELS[r]}</button>`
+  ).join('');
+}
+function setRound(r){activeRound=r;buildRFilter();renderBracket();}
+
+function renderBracket() {
+  const pmap = {};
+  if (S.draw) {
+    Object.keys(S.draw).forEach(p => {
+      REGIONS.forEach(r => {
+        const team = S.draw[p][r];
+        if (team) pmap[team.name] = pmap[team.name] || p;
+      });
+    });
+  }
+
+  let html = '';
+  REGIONS.forEach(region => {
+    const teams = BRACKET[region];
+    html += `<div><div class="rhdr">${region}</div>`;
+    if (activeRound==='R64') {
+      for (let mi=0; mi<8; mi++) {
+        const at = teams[mi*2], ht = teams[mi*2+1];
+        const spreadId = r64gid(region, mi);
+        const se = S.spreads[spreadId];
+        const locked = se ? isLocked(spreadId) : false;
+        const liveGame = findGame(at.name) || findGame(ht.name);
+        const status = liveGame ? liveGame.status : 'pre';
+
+        let statusTxt = liveGame ? (status==='final'?'Final':status==='live'?`Live${liveGame.clock?' · '+liveGame.clock:''}`:liveGame.startTime||'Scheduled') : 'Scheduled';
+        let spreadHtml = '<span class="sprd pending">Spread: not set</span>';
+        if (se && se.spread !== null) {
+          const aS = se.spread, hS = -se.spread;
+          spreadHtml = `<span class="sprd">${aS>0?'+':''}${aS} / ${hS>0?'+':''}${hS}${locked?' 🔒':''}</span>`;
+        }
+
+        const renderRow = (team, isAway) => {
+          const owner = pmap[team.name];
+          let dotCls='cd-pre', tagCls='pt-pre', rowCls='', scoreHtml='', advHtml='';
+          if (liveGame) {
+            const sc = isAway ? liveGame.awayScore : liveGame.homeScore;
+            // Only show score for live or final games, and only if not null
+            if ((status==='live'||status==='final') && sc !== null) {
+              scoreHtml = `<span class="tscore">${sc}</span>`;
+            }
+            if (status==='final') {
+              const w = outrightWinner(liveGame);
+              const won = w && ((isAway && liveGame.awayName===w)||(!isAway && liveGame.homeName===w));
+              rowCls = won?'win':'lose';
+              if (won) advHtml = '<span class="adv">Adv.</span>';
+            }
+            if (owner && se && se.spread!==null) {
+              const cov = coverResult(liveGame.awayScore,liveGame.homeScore,se.spread,isAway);
+              if (status==='final') {dotCls=cov?'cd-cover':'cd-miss';tagCls=cov?'pt-cover':'pt-miss';}
+              else if (status==='live') {dotCls='cd-live';tagCls='pt-live';}
+            } else if (status==='live') dotCls='cd-live';
+          }
+          return `<div class="trow ${rowCls}">
+            <div class="cdot ${dotCls}"></div>
+            <span class="sbadge">${team.seed}</span>
+            <span class="tname">${team.name}</span>
+            ${scoreHtml}
+            ${owner?`<span class="ptag ${tagCls}">${owner}</span>`:''}
+            ${advHtml}
+          </div>`;
+        };
+
+        html += `<div class="mcard">
+          <div class="gbar"><span>${statusTxt}</span>${spreadHtml}</div>
+          ${renderRow(at,true)}${renderRow(ht,false)}
+        </div>`;
+      }
+    } else {
+      html += `<div style="padding:24px 10px;text-align:center;font-size:12px;color:var(--tx3);">Populates after Round of 64 completes.</div>`;
+    }
+    html += '</div>';
+  });
+  document.getElementById('bregions').innerHTML = html;
+
+  const live  = GAMES.filter(g=>g.status==='live').length;
+  const fin   = GAMES.filter(g=>g.status==='final').length;
+  const spCnt = Object.values(S.spreads).filter(e=>e.spread!==null).length;
+  document.getElementById('s-live').textContent    = live||'—';
+  document.getElementById('s-final').textContent   = fin||'—';
+  document.getElementById('s-spreads').textContent = spCnt||'—';
+  if (S.draw) {
+    const ps = Object.keys(S.draw);
+    const alive = ps.filter(p=>REGIONS.some(r=>coverStatus(p,r).type!=='miss')).length;
+    document.getElementById('s-alive').textContent = alive;
+    document.getElementById('s-elim').textContent  = ps.length-alive;
+  }
+}
+
+/* STANDINGS */
+function renderStandings() {
+  if (!S.draw) {
+    document.getElementById('standings-body').innerHTML =
+      `<tr><td colspan="5" style="padding:24px;text-align:center;color:var(--tx3);">Run the draw first.</td></tr>`;
+    return;
+  }
+  const rows = Object.keys(S.draw).map(p => {
+    let covers=0, alive=0;
+    const rinfo={};
+    REGIONS.forEach(r => {
+      const st=coverStatus(p,r); rinfo[r]=st;
+      if (st.type==='cover'){covers++;alive++;}
+      else if (st.type==='live'||st.type==='pre') alive++;
+    });
+    return {p,covers,alive,rinfo,elim:alive===0};
+  }).sort((a,b)=>b.alive-a.alive||b.covers-a.covers);
+
+  document.getElementById('standings-body').innerHTML = rows.map((row,i) => {
+    const rc = i===0?'r1':i===1?'r2':i===2?'r3':'';
+    const pills = REGIONS.map(r=>{
+      const st=row.rinfo[r];
+      const tname=st.team?`${st.team.seed?'#'+st.team.seed+' ':''}${st.team.name}`:r[0];
+      const cls=st.type==='cover'||st.type==='pre'?'rp-alive':st.type==='live'?'rp-live':st.type==='miss'?'rp-dead':'rp-pre';
+      return `<span class="rpill ${cls}">${r[0]} · ${tname}</span>`;
+    }).join('');
+    return `<tr>
+      <td><div class="rank ${rc}">${i+1}</div></td>
+      <td><div class="pname">${row.p}</div><div class="rpills">${pills}</div></td>
+      <td style="font-size:12px;color:var(--tx2);">${row.alive}/4 slots alive</td>
+      <td><div class="cvbig">${row.covers}</div></td>
+      <td>${row.elim?'<span class="elim-tag">Eliminated</span>':'<span class="active-tag">Active</span>'}</td>
+    </tr>`;
+  }).join('');
+}
+
+/* SPREADS ENTRY */
+function renderSpreadEntry() {
+  let html = '';
+  REGIONS.forEach(region => {
+    const teams = BRACKET[region];
+    html += `<div style="margin-bottom:1.5rem;">
+      <div class="slbl" style="margin-bottom:8px;border-left:3px solid var(--orange);padding-left:8px;">${region} Region</div>
+      <table class="sprd-tbl"><thead><tr>
+        <th>Matchup</th><th style="width:140px;">Away spread</th><th style="width:110px;">Status</th>
+      </tr></thead><tbody>`;
+    for (let mi=0; mi<8; mi++) {
+      const at=teams[mi*2], ht=teams[mi*2+1];
+      const spreadId=r64gid(region,mi);
+      const se=S.spreads[spreadId];
+      const locked=se?isLocked(spreadId):false;
+      const val=se&&se.spread!==null?se.spread:'';
+      const statusHtml=locked
+        ?`<span class="lock-badge">Locked</span>`
+        :se&&se.spread!==null
+          ?'<span style="font-size:11px;color:var(--cover);">Saved</span>'
+          :'<span style="font-size:11px;color:var(--tx3);">Not set</span>';
+      const inputHtml=locked
+        ?`<strong style="font-size:13px;color:var(--amber);">${val>0?'+':''}${val}</strong>`
+        :`<input type="number" step="0.5" id="sp_${spreadId}" value="${val}" placeholder="-6.5" style="width:90px;"/>`;
+      html+=`<tr>
+        <td><span class="sbadge" style="display:inline-flex;margin-right:3px;">${at.seed}</span>${at.name}<span class="vs-sep">vs</span><span class="sbadge" style="display:inline-flex;margin-right:3px;">${ht.seed}</span>${ht.name}</td>
+        <td>${inputHtml}</td>
+        <td>${statusHtml}</td>
+      </tr>`;
+    }
+    html+=`</tbody></table></div>`;
+  });
+  document.getElementById('spread-entry-body').innerHTML = html;
+}
+
+function saveSpreads() {
+  let saved=0;
+  REGIONS.forEach(region=>{
+    const teams=BRACKET[region];
+    for (let mi=0;mi<8;mi++){
+      const spreadId=r64gid(region,mi);
+      if (isLocked(spreadId)) continue;
+      const el=document.getElementById(`sp_${spreadId}`);
+      if (!el||el.value==='') continue;
+      let val=parseFloat(el.value);
+      if (isNaN(val)) continue;
+      // Force half-point
+      val=Math.round(val*2)/2;
+      if (val%1===0) val=val<0?val-0.5:val+0.5;
+      if (!S.spreads[spreadId]) S.spreads[spreadId]={};
+      S.spreads[spreadId].spread=val;
+      S.spreads[spreadId].teamA=teams[mi*2].name;
+      saved++;
+    }
+  });
+  save();
+  const m=document.getElementById('spread-save-msg');
+  m.textContent=`${saved} spread${saved!==1?'s':''} saved.`;
+  setTimeout(()=>m.textContent='',3000);
+  renderSpreadEntry();
+}
+
+/* DRAW */
+function cryptoShuffle(arr){
+  const a=[...arr];
+  for(let i=a.length-1;i>0;i--){
+    const b=new Uint32Array(1);
+    crypto.getRandomValues(b);
+    const j=b[0]%(i+1);
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+  return a;
+}
+
+function runDraw(){
+  if(S.drawLocked){alert('Draw is locked. Reset to re-run.');return;}
+  const names=getNames();
+  if(names.length<16){alert('Please enter all 16 participant names first.');return;}
+  const draw={};
+  names.forEach(n=>draw[n]={});
+  REGIONS.forEach(region=>{
+    const st=cryptoShuffle([...BRACKET[region]]);
+    const sn=cryptoShuffle([...names]);
+    sn.forEach((name,i)=>{draw[name][region]=st[i];});
+  });
+  S.draw=draw; save();
+  renderDrawPreview();
+  document.getElementById('draw-preview').style.display='';
+  document.getElementById('lock-btn').style.display='';
+}
+
+function renderDrawPreview(){
+  if(!S.draw) return;
+  const names=Object.keys(S.draw);
+  let html=`<thead><tr><th>Participant</th>${REGIONS.map(r=>`<th>${r}</th>`).join('')}</tr></thead><tbody>`;
+  names.forEach(n=>{
+    html+=`<tr><td style="font-weight:500;">${n}</td>`;
+    REGIONS.forEach(r=>{
+      const t=S.draw[n][r];
+      html+=`<td>${t?`<span class="si">${t.seed}</span>${t.name}`:'—'}</td>`;
+    });
+    html+=`</tr>`;
+  });
+  document.getElementById('draw-tbl').innerHTML=html+'</tbody>';
+}
+
+function lockDraw(){
+  if(!S.draw) return;
+  S.drawLocked=true; save();
+  document.getElementById('draw-btn').disabled=true;
+  document.getElementById('lock-btn').style.display='none';
+  document.getElementById('draw-locked-msg').style.display='';
+  const payload=btoa(JSON.stringify({draw:S.draw,spreads:S.spreads}));
+  const url=window.location.origin+window.location.pathname+'?d='+payload;
+  const box=document.getElementById('share-box');
+  box.style.display='';
+  box.innerHTML=`<strong style="color:var(--cover);display:block;margin-bottom:6px;">Shareable link — send to all 16 participants:</strong>
+    <span style="word-break:break-all;user-select:all;">${url}</span>
+    <br/><button class="btn" style="margin-top:8px;font-size:11px;padding:5px 12px;" onclick="doCopy()">Copy Link</button>`;
+  window._shareUrl=url;
+}
+function doCopy(){
+  navigator.clipboard.writeText(window._shareUrl||'').then(()=>alert('Link copied!')).catch(()=>prompt('Copy:',window._shareUrl));
+}
+
+function resetDraw(){
+  if(!confirm('Reset the draw?')) return;
+  S.draw=null; S.drawLocked=false; save();
+  document.getElementById('draw-preview').style.display='none';
+  document.getElementById('lock-btn').style.display='none';
+  document.getElementById('draw-locked-msg').style.display='none';
+  document.getElementById('draw-btn').disabled=false;
+  document.getElementById('share-box').style.display='none';
+}
+
+function buildPGrid(){
+  const g=document.getElementById('pgrid');
+  g.innerHTML='';
+  for(let i=0;i<16;i++){
+    const d=document.createElement('div');
+    d.className='prow';
+    d.innerHTML=`<span class="pnum">${i+1}</span><input type="text" value="${S.participants[i]||''}" placeholder="Participant ${i+1}" id="p${i}"/>`;
+    g.appendChild(d);
+  }
+}
+function getNames(){
+  const out=[];
+  for(let i=0;i<16;i++){
+    const el=document.getElementById(`p${i}`);
+    const v=el?el.value.trim():S.participants[i];
+    if(v) out.push(v);
+  }
+  return out;
+}
+function saveParticipants(){
+  for(let i=0;i<16;i++){
+    const el=document.getElementById(`p${i}`);
+    S.participants[i]=el?el.value.trim():'';
+  }
+  save();
+  const m=document.getElementById('p-msg');
+  m.textContent='Saved!';
+  setTimeout(()=>m.textContent='',2000);
+}
+
+const ADMIN_PIN = '07029515';
+let pinUnlocked = false;
+
+function promptPin() {
+  if (pinUnlocked) { go('spreads'); return; }
+  const entered = prompt('Enter admin PIN to access spread entry:');
+  if (entered === null) return;
+  if (entered === ADMIN_PIN) {
+    pinUnlocked = true;
+    go('spreads');
+  } else {
+    alert('Incorrect PIN.');
+  }
+}
+
+function go(tab){
+  document.querySelectorAll('.phase').forEach(p=>p.classList.remove('on'));
+  document.querySelectorAll('.ntab').forEach(t=>t.classList.remove('on'));
+  document.getElementById('phase-'+tab).classList.add('on');
+  document.querySelectorAll('.ntab').forEach((t,i)=>{
+    if(['bracket','standings','spreads','setup'][i]===tab) t.classList.add('on');
+  });
+  if(tab==='bracket'){buildRFilter();renderBracket();}
+  if(tab==='standings') renderStandings();
+  if(tab==='spreads') renderSpreadEntry();
+  if(tab==='setup'&&S.draw) renderDrawPreview();
+}
+
+function updateClock(){
+  document.getElementById('clock').textContent=
+    new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+}
+
+async function refresh(){
+  await fetchScores();
+  const id=document.querySelector('.phase.on')?.id;
+  if(id==='phase-bracket') renderBracket();
+  if(id==='phase-standings') renderStandings();
+}
+
+(async function init(){
+  load();
+  buildPGrid();
+  buildRFilter();
+  if(S.draw){
+    renderDrawPreview();
+    document.getElementById('draw-preview').style.display='';
+    if(S.drawLocked){
+      document.getElementById('draw-locked-msg').style.display='';
+      document.getElementById('draw-btn').disabled=true;
+    } else {
+      document.getElementById('lock-btn').style.display='';
+    }
+  }
+  await fetchScores();
+  renderBracket();
+  setInterval(updateClock,1000);
+  updateClock();
+  setInterval(refresh,60000);
+})();
+</script>
+</body>
+</html>
